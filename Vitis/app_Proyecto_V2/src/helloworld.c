@@ -20,6 +20,9 @@
 #include "sleep.h"
 #include "app.h"
 
+#include "oled96.h"
+#include "imagen_oled.h"
+
 #define BUCLE_MS        10
 #define CONTROL_MS     120
 #define MANDOS_MS       20
@@ -158,6 +161,17 @@ int main(void)
         // VIS cambia de pantalla excepto durante el juego. Dibujamos el campo o los ejes solo al entrar en su pantalla.
         if (cambio_app || (app != APP_A4 && (s.estado != estado_anterior || s.menu != menu_anterior))) {
             pantalla_limpiar();
+
+            if (s.estado == EST_LIBRE) {
+                const int x_inicio = (128 - IMAGEN_OLED_ANCHO) / 2;
+                for (int y = 0; y < IMAGEN_OLED_ALTO; y++) {
+                    for (int x = 0; x < IMAGEN_OLED_ANCHO; x++) {
+                        unsigned char octeto = imagen_oled_map[y * IMAGEN_OLED_BYTES_FILA + x / 8];
+                        if (octeto & (0x80u >> (x % 8)))
+                            oledSetPixel(x_inicio + x, y, 1);
+                    }
+                }
+            }
             // El juego arranca con una cuenta atrás de cinco segundos.
             if (app == APP_A4) {
                 entrada_juego = ahora;
