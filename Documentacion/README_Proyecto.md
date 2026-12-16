@@ -30,7 +30,7 @@ El firmware lee el modo confirmado y calcula la consigna según el modo. En auto
 1. Pon `SW1 SW0` en `00` para configurar la aplicación. Usa `+` y `−` para resaltar el modo y `REG` para confirmarlo. Pulsa `VIS` para ver el duty y la consigna. En esa página, `REG` alterna entre los dos parámetros y `+` y `−` ajustan el seleccionado.
 2. Pon los interruptores en `10` para configurar el PI. Resalta un perfil con `+` o `−`, comprueba sus ganancias en la OLED y confírmalo con `REG`. Pulsa `VIS` para entrar en edición. Allí `REG` alterna entre Kp y Ki, y `+` y `−` cambian el parámetro. PI1 a PI4 arrancan a cero. PI5 y PI6 arrancan con Kp = 2,10 y Ki = 8,82. Los cambios se guardan por perfil hasta reiniciar.
 3. Pon los interruptores en `11` para ejecutar el modo confirmado. En los modos de motor, `VIS` recorre las pantallas de configuración, valores, PI, gráficas y otros datos. AUTO 4 muestra su propia pantalla y empieza con cinco segundos de cuenta atrás.
-4. La combinación `01` deja la aplicación en estado libre, con el motor parado y la OLED sin texto.
+4. La combinación `01` deja la aplicación en estado libre, con el motor parado y un retrato monocromo en la OLED.
 
 ## Archivos de referencia
 
@@ -42,3 +42,4 @@ El firmware lee el modo confirmado y calcula la consigna según el modo. En auto
 | [Enunciado](../enunciado.pdf) y [diagrama de bloques](../dise%C3%B1o.pdf) | Requisitos de la práctica y esquema del diseño. |
 | [Puertos y pines](README_puertos_y_pines.md) | Conexiones de la PYNQ-Z2, sensores y actuadores. |
 | [Aplicación C de Vitis](README_Vitis.md) | Archivos de la aplicación y descripción de cada función. |
+| [Catálogo de IP](IPS/README.md) | Inventario, puertos, registros y uso de cada IP. |

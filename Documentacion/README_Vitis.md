@@ -25,6 +25,10 @@ El firmware de [app_Proyecto_V2](../Vitis/app_Proyecto_V2/src/) se ejecuta en el
 
 El bucle duerme 10 ms entre vueltas y avanza un contador en pasos de 10 ms. Con ese contador programa el control cada 120 ms, o cada 20 ms en AUTO 3, las medidas cada 500 ms, el texto cada 80 ms y las gráficas cada 160 ms. Son intervalos nominales del bucle. El tiempo de ejecución de cada tarea se suma a la espera.
 
+El control desde Vitis actualiza la consigna y las órdenes del modo. El regulador PI de Vivado procesa las RPM del Hall cada 10 ms mediante su propia lógica de muestreo. [Interfaz y ajuste del regulador](REGULADOR/README.md)
+
+Al entrar en estado libre (`SW1 SW0 = 01`), el bucle limpia la OLED y dibuja centrado el retrato monocromo de 64 × 64 píxeles. La representación ocupa 512 bytes, con 8 bytes por fila y el bit más significativo a la izquierda de cada byte. [imagen_oled.h](../Vitis/app_Proyecto_V2/src/imagen_oled.h)
+
 ## selector.c
 
 [selector.c](../Vitis/app_Proyecto_V2/src/selector.c) traduce el estado del gestor de modos a datos de C y mantiene los perfiles PI en RAM.
@@ -36,7 +40,7 @@ El bucle duerme 10 ms entre vueltas y avanza un contador en pasos de 10 ms. Con 
 | `selector_perfil_pi` | Devuelve las ganancias del índice pedido, de 0 para PI1 a 5 para PI6. Devuelve ambas a cero si el índice está fuera del rango. |
 | `selector_editar_pi` | Detecta cuándo se sueltan `+` y `−`. En la página de edición modifica únicamente el parámetro resaltado del perfil confirmado y devuelve sus ganancias. Kp cambia en pasos de 0,10 entre 0 y 5. Ki cambia en pasos de 1,00 entre 0 y 100. |
 
-La tabla `perfiles` define los valores al arrancar. PI1 a PI4 empiezan en cero y PI5 y PI6 en `{210, 882}`. El gestor hardware proporciona un par de contadores compartidos. El firmware usa los flancos de los botones para ajustar la entrada del perfil correspondiente en RAM. Los cambios desde la OLED duran hasta reiniciar la aplicación.
+La tabla `perfiles` de `selector.c` define los valores al arrancar. PI1 a PI4 empiezan en cero y PI5 y PI6 en `{210, 882}`, que representa Kp = 2,10 y Ki = 8,82. Los cambios desde la OLED se guardan por perfil en RAM y duran hasta reiniciar la aplicación.
 
 ## motor.c
 
@@ -79,7 +83,7 @@ La tabla `perfiles` define los valores al arrancar. PI1 a PI4 empiezan en cero y
 | `mediciones_init` | Reinicia el RGB, configura su frecuencia a 2 kHz, muestra azul al arrancar e intenta configurar el INA219. |
 | `mediciones_leer` | Combina la parte entera con signo y la fracción del DS18B20. Lee corriente y tensión del INA219, detecta desbordamientos y reintenta la configuración tras un fallo. Actualiza el nivel y el color del LED. |
 
-El aviso se activa a partir de 30 °C o 250 mA y la alarma a partir de 40 °C o 350 mA. Se usa la magnitud de la corriente. El LED pasa de verde hacia amarillo según las medidas, muestra rojo en alarma o desbordamiento y morado cuando falta la lectura del INA219. El juego usa el nivel para ajustar el movimiento de las palas.
+El aviso se activa a partir de 30 °C o 250 mA y la alarma a partir de 40 °C o 350 mA. Se usa la magnitud de la corriente. Con lecturas válidas, el LED gradúa el color de verde a rojo pasando por amarillo. El rojo fijo indica alarma o desbordamiento. El morado indica un fallo de lectura del INA219 cuando el nivel de temperatura no exige mostrar rojo. El juego usa el nivel para ajustar el movimiento de las palas.
 
 ## juego.c
 
@@ -112,8 +116,8 @@ El aviso se activa a partir de 30 °C o 250 mA y la alarma a partir de 40 °C o 
 | `pantalla_conf_app` | Muestra la selección de modo o la página para ajustar el duty y la consigna. |
 | `pantalla_conf_pi` | Muestra el perfil confirmado, la opción resaltada y sus ganancias. En la página de edición indica si está seleccionado Kp o Ki. |
 | `mostrar_estado_motor` | Presenta el duty en manual, el estado de parada, un fallo de mando o la consigna y el duty del control automático. |
-| `mostrar_diagnostico` | En MANUAL y AUTO 1 indica condiciones como duty pendiente de ajustar, consigna cero, ganancias cero o estado del PI. |
+| `mostrar_diagnostico` | En MANUAL recuerda cómo ajustar el duty. En AUTO 1 indica consigna cero, ganancias cero o el estado del PI. |
 | `pantalla_ejecucion` | Presenta las páginas CONFIG, VALORES, PI, GRÁFICAS y OTROS. Muestra los datos pertinentes al modo, incluidos los mandos y el servo en AUTO 3. |
 | `pantalla_juego` | Muestra la orden de velocidad, el duty, el estado del motor y los datos de sensores durante la partida. |
 
-[Descripción del proyecto](README_Proyecto.md)
+[Descripción del proyecto](README_Proyecto.md) · [Catálogo de IP](IPS/README.md) · [Buses I²C](IPS/AXI_IIC/README.md)
